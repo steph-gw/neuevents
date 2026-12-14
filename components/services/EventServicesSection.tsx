@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
-import EventPlanningCard from "@/components/services/EventPlanningCard";
-import PhotoCreditOverlay from "@/components/PhotoCreditOverlay";
+import { useRef } from "react";
+import PackageContactButton from "@/components/services/PackageContactButton";
+import { useInquiryModal } from "@/components/InquiryModal";
 import {
   EVENT_PAST_CLIENTS,
   EVENT_SERVICES_INTRO,
@@ -8,86 +11,157 @@ import {
   type ServiceFeature,
 } from "@/lib/services-data";
 
-function featureTitle(feature: ServiceFeature) {
-  return feature.titleEm
-    ? `${feature.title} ${feature.titleEm}`
-    : feature.title;
-}
+const titleOf = (f: { title: string; titleEm?: string }) => (f.titleEm ? `${f.title} ${f.titleEm}` : f.title);
 
-function EventCompactCard({ feature }: { feature: ServiceFeature }) {
+function Credit({ feature }: { feature: ServiceFeature }) {
+  if (!feature.photoCredit) return null;
   return (
-    <article className="svc-v2-event-compact-card">
-      <div className="svc-v2-event-compact-media">
-        <Image
-          src={feature.image}
-          alt={feature.imageAlt}
-          fill
-          sizes="(max-width: 900px) 100vw, 420px"
-          quality={90}
-        />
-        {feature.photoCredit ? (
-          <PhotoCreditOverlay
-            name={feature.photoCredit.name}
-            href={feature.photoCredit.href}
-          />
-        ) : null}
-      </div>
-      <div className="svc-v2-event-compact-body">
-        <p className="svc-v2-event-compact-eyebrow">{feature.eyebrow}</p>
-        <h3 className="svc-v2-event-compact-title hv2-serif">
-          {featureTitle(feature)}
-        </h3>
-        {feature.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="svc-v2-event-compact-text">
-            {paragraph}
-          </p>
-        ))}
-      </div>
-    </article>
+    <span className="ds-credit">
+      Photo{" "}
+      <a href={feature.photoCredit.href} target="_blank" rel="noopener noreferrer">
+        {feature.photoCredit.name}
+      </a>
+    </span>
   );
 }
 
+/** Event Services: one deep-brown band. Planning leads with a wide photo, design and production follow as a pair, and past clients drift slowly past. */
 export default function EventServicesSection() {
-  const planningFeature = EVENT_SERVICE_FEATURES.find(
-    (feature) => feature.id === "event-planning",
-  );
-  const compactFeatures = EVENT_SERVICE_FEATURES.filter(
-    (feature) => feature.id !== "event-planning",
-  );
-
-  if (!planningFeature) return null;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { openInquiry } = useInquiryModal();
+  const planning = EVENT_SERVICE_FEATURES.find((f) => f.id === "event-planning");
+  const pair = EVENT_SERVICE_FEATURES.filter((f) => f.id !== "event-planning");
+  if (!planning) return null;
+  const close = () => dialog.current?.close();
 
   return (
-    <section id="event-services" className="svc-v2-section svc-v2-section--event">
-      <div className="svc-v2-event-dark">
-        <div className="hv2-wrap">
-          <header className="svc-v2-section-header svc-v2-event-dark-header">
-            <p className="hv2-eyebrow">Event Services</p>
-            <h2 className="svc-v2-section-title hv2-serif">
-              {EVENT_SERVICES_INTRO.title}{" "}
-              <em>{EVENT_SERVICES_INTRO.titleEm}</em>
-            </h2>
-            <p className="svc-v2-section-lead">{EVENT_SERVICES_INTRO.lead}</p>
-          </header>
+    <>
+      <section id="event-services" className="ds ds-section ev">
+        <div className="ds-wrap">
+          <div className="ev-top">
+            <div>
+              <span className="ds-label">Event Services</span>
+              <h2 className="ds-h2">{titleOf(EVENT_SERVICES_INTRO)}</h2>
+            </div>
+            <p className="ds-body">{EVENT_SERVICES_INTRO.lead}</p>
+          </div>
 
-          <EventPlanningCard feature={planningFeature} />
+          <div className="ev-wide">
+            <Image
+              src={planning.image}
+              alt={planning.imageAlt}
+              fill
+              sizes="(max-width: 900px) 100vw, 1168px"
+              quality={90}
+            />
+          </div>
+          <Credit feature={planning} />
+          <div className="ev-lead">
+            <div className="ev-lead-head">
+              <span className="ds-label">{planning.eyebrow}</span>
+              <h3 className="ds-h3">{titleOf(planning)}</h3>
+            </div>
+            <div className="ev-lead-text">
+              {planning.paragraphs.map((p) => (
+                <p key={p} className="ds-body">
+                  {p}
+                </p>
+              ))}
+              <div className="ev-actions">
+                <PackageContactButton className="ds-btn ev-btn" />
+                {planning.bullets?.length ? (
+                  <button type="button" className="ds-link" onClick={() => dialog.current?.showModal()}>
+                    What&apos;s Included
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
 
-          <div className="svc-v2-event-duo">
-            {compactFeatures.map((feature) => (
-              <EventCompactCard key={feature.id} feature={feature} />
+          <div className="ev-pair">
+            {pair.map((f) => (
+              <article key={f.id} className="ev-item">
+                <div className="ev-img">
+                  <Image src={f.image} alt={f.imageAlt} fill sizes="(max-width: 900px) 100vw, 560px" quality={90} />
+                </div>
+                <Credit feature={f} />
+                <span className="ds-label">{f.eyebrow}</span>
+                <h3 className="ds-h3">{titleOf(f)}</h3>
+                {f.paragraphs.map((p) => (
+                  <p key={p} className="ds-body">
+                    {p}
+                  </p>
+                ))}
+              </article>
             ))}
           </div>
+        </div>
 
-          <div className="svc-v2-clients svc-v2-clients--dark">
-            <p className="svc-v2-clients-label hv2-eyebrow">Past Clients</p>
-            <ul className="svc-v2-clients-cloud">
-              {EVENT_PAST_CLIENTS.map((client) => (
-                <li key={client}>{client}</li>
+        <div className="ev-clients">
+          <span className="ds-label">Past Clients</span>
+          <div className="ix-viewport">
+            <div className="ix-track ev-track">
+              {[...EVENT_PAST_CLIENTS, ...EVENT_PAST_CLIENTS].map((c, i) => (
+                <span key={`${c}-${i}`} aria-hidden={i >= EVENT_PAST_CLIENTS.length}>
+                  {c}
+                </span>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* Kept outside the dark band so the pop-up uses the normal light text colours. */}
+      <div className="ds">
+        <dialog
+          ref={dialog}
+          className="k-dialog wp-dialog"
+          aria-labelledby="ev-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
+        >
+          <div className="wp-dialog-grid">
+            <div className="wp-dialog-img">
+              <Image src={planning.image} alt={planning.imageAlt} fill sizes="400px" />
+            </div>
+            <div className="wp-dialog-body">
+              <button type="button" className="k-close" onClick={close} aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+              <div className="wp-dialog-head">
+                <span className="ds-label">{planning.eyebrow}</span>
+                <h3 className="ds-h3" id="ev-dialog-title">
+                  {titleOf(planning)}
+                </h3>
+              </div>
+              <div className="wp-dialog-inc">
+                <span className="ds-label">What&apos;s Included</span>
+                <ul className="tb-list">
+                  {planning.bullets?.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="wp-dialog-actions">
+                <PackageContactButton className="ds-btn" />
+                <button
+                  type="button"
+                  className="ds-link"
+                  onClick={() => {
+                    close();
+                    openInquiry();
+                  }}
+                >
+                  Contact us for additional information
+                </button>
+              </div>
+            </div>
+          </div>
+        </dialog>
       </div>
-    </section>
+    </>
   );
 }

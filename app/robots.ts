@@ -1,15 +1,19 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, isIndexable } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
+
+  if (!isIndexable()) {
+    return { rules: [{ userAgent: "*", disallow: "/" }] };
+  }
 
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/just-for-clients", "/old_index"],
+        disallow: ["/just-for-clients", "/old_index", "/index_old"],
       },
       { userAgent: "GPTBot", allow: "/" },
       { userAgent: "ChatGPT-User", allow: "/" },

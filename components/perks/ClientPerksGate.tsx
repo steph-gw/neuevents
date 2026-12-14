@@ -65,83 +65,68 @@ export default function ClientPerksGate({ children }: Props) {
 
   if (!authed) {
     return (
-      <section className="client-perks-v2-gate-screen">
-        <div className="client-perks-v2-gate-wrap hv2-wrap">
-          <div className="client-perks-v2-gate-panel">
-            <div className="client-perks-v2-gate-intro">
-              <p className="hv2-eyebrow">Client Access</p>
-              <h1 className="client-perks-v2-gate-title hv2-serif">
-                Exclusive <em>Perks</em>
-              </h1>
-              <p className="client-perks-v2-gate-lead">
-                Exclusive discounts and offers from our trusted vendor partners
-                across Hawai&apos;i — reserved for current neu events clients.
-              </p>
+      <section className="ds ds-section jxb-gate">
+        <div className="ds-wrap jxb-gate-grid">
+          <div className="jxb-gate-text">
+            <span className="ds-label">Client Access</span>
+            <h1 className="ds-display jx-title">Exclusive Perks</h1>
+            <p className="ds-body">
+              Exclusive discounts and offers from our trusted vendor partners across Hawai&apos;i —
+              reserved for current neu events clients.
+            </p>
 
-              <form
-                className="client-perks-v2-gate-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void attemptAuth();
+            <form
+              className="jx-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void attemptAuth();
+              }}
+            >
+              <label className="ds-label" htmlFor="client-password">
+                Password
+              </label>
+              <input
+                id="client-password"
+                type="password"
+                className="jx-input"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError(false);
                 }}
-              >
-                <label
-                  className="client-perks-v2-gate-label"
-                  htmlFor="client-password"
-                >
-                  Password
-                </label>
-                <input
-                  id="client-password"
-                  type="password"
-                  className="client-perks-v2-gate-input"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setError(false);
-                  }}
-                  autoComplete="off"
-                  placeholder="Enter your client password"
-                  disabled={submitting}
-                  required
-                />
-                {error ? (
-                  <p className="client-perks-v2-gate-error" role="alert">
-                    Incorrect password. Please try again.
-                  </p>
-                ) : null}
-                <button
-                  type="submit"
-                  className="client-perks-v2-gate-btn"
-                  disabled={submitting}
-                >
-                  {submitting ? "Checking…" : "Get Access"}
-                </button>
-              </form>
-            </div>
+                autoComplete="off"
+                placeholder="Enter your client password"
+                disabled={submitting}
+                required
+              />
+              {error ? (
+                <p className="jx-error" role="alert">
+                  Incorrect password. Please try again.
+                </p>
+              ) : null}
+              <button type="submit" className="ds-btn" disabled={submitting}>
+                {submitting ? "Checking…" : "Get Access"}
+              </button>
+            </form>
 
-            <div className="client-perks-v2-gate-aside" aria-hidden="true">
-              {ACCESS_FEATURES.map(({ label, image, imageAlt }) => (
-                <div key={label} className="client-perks-v2-gate-feature">
-                  <div className="client-perks-v2-gate-feature-image">
-                    <Image
-                      src={image}
-                      alt={imageAlt}
-                      fill
-                      sizes="240px"
-                      quality={90}
-                    />
-                  </div>
-                  <span className="client-perks-v2-gate-feature-label">{label}</span>
-                </div>
-              ))}
-            </div>
+            <p className="jx-hint">
+              Password provided by your neu events planner.{" "}
+              <Link href="/contact" className="ds-inline">
+                Need help?
+              </Link>
+            </p>
           </div>
 
-          <p className="client-perks-v2-gate-hint">
-            Password provided by your neu events planner.{" "}
-            <Link href="/contact">Need help?</Link>
-          </p>
+          <div className="jxb-tiles" aria-hidden="true">
+            {ACCESS_FEATURES.map(({ label, image, imageAlt }) => (
+              <figure key={label}>
+                <span className="jxb-tile-img">
+                  <Image src={image} alt={imageAlt} fill sizes="(max-width: 900px) 45vw, 340px" quality={90} />
+                </span>
+                <figcaption className="ds-label">{label}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
     );

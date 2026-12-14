@@ -1,0 +1,61 @@
+/* Site header on every page: logo left, links centred, button-style Contact Us.
+   Not applied on /old_index (legacy skin). */
+/* Header and footer share one content width so their edges line up. */
+:root {
+  --chrome-width: min(1280px, calc(100% - 2 * clamp(20px, 4vw, 56px)));
+}
+
+body:not(.legacy-home) .site-header .site-nav {
+  width: var(--chrome-width);
+  margin: 0 auto;
+  padding-left: 0;
+  padding-right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+body:not(.legacy-home) .site-header .site-nav-end {
+  display: contents;
+}
+
+body:not(.legacy-home) .site-header .site-logo {
+  justify-self: start;
+}
+
+body:not(.legacy-home) .site-header .site-nav-links--desktop {
+  justify-self: center;
+  gap: clamp(20px, 2.6vw, 40px);
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-site-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+body:not(.legacy-home) .site-header .site-nav-end > .site-nav-cta {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 0;
+  font-family: var(--font-site-sans), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+body:not(.legacy-home) .site-header .site-nav-toggle {
+  justify-self: end;
+}
+
+@media (max-width: 900px) {
+  body:not(.legacy-home) .site-header .site-nav {
+    grid-template-columns: 1fr auto;
+  }
+  body:not(.legacy-home) .site-header .site-nav-end > .site-nav-cta {
+    display: none;
+  }
+}

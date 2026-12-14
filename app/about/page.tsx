@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AboutHero from "@/components/about/AboutHero";
+import AboutQuote from "@/components/about/AboutQuote";
 import AboutTeam from "@/components/about/AboutTeam";
 import StructuredData from "@/components/StructuredData";
 import CtaBanner from "@/components/home/CtaBanner";
@@ -31,6 +32,7 @@ export default function AboutPage() {
     <main className="about-page">
       <StructuredData data={teamSchema} />
       <AboutHero />
+      <AboutQuote />
       <AboutTeam />
       <CtaBanner />
     </main>

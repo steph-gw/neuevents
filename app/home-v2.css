@@ -16,8 +16,11 @@ body:not(.legacy-home) {
   --hv2-logo-dark: #4a3f35;
   --hv2-logo-light: #7c6c5c;
   --hv2-line: rgba(42, 37, 32, 0.08);
-  --hv2-serif: var(--font-alice), "Alice", Georgia, serif;
-  --hv2-sans: var(--font-outfit), "Outfit", system-ui, sans-serif;
+  --hv2-serif: var(--font-site-display), Georgia, serif;
+  --hv2-sans: var(--font-site-sans), system-ui, sans-serif;
+  /* Older page styles in globals.css read these two. */
+  --display: var(--font-site-display), Georgia, serif;
+  --sans: var(--font-site-sans), system-ui, sans-serif;
   --hv2-text-section-title: clamp(2rem, 3.4vw, 2.9rem);
   --hv2-text-body: 16px;
   --hv2-text-body-lh: 1.65;
@@ -40,9 +43,8 @@ body:not(.legacy-home) .hv2-serif {
 }
 
 body:not(.legacy-home) .hv2-wrap {
-  max-width: 1280px;
+  width: var(--chrome-width);
   margin: 0 auto;
-  padding: 0 var(--hv2-page-gutter);
 }
 
 body:not(.legacy-home) .hv2-eyebrow {
@@ -6443,4 +6445,12 @@ body:not(.legacy-home) .gal-lightbox-counter {
   body:not(.legacy-home) .gal-lightbox-nav--next {
     right: 0.5rem;
   }
+}
+
+/* Contact: main block lines up with the header edges */
+body:not(.legacy-home) .contact-main-inner {
+  width: var(--chrome-width);
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
 }

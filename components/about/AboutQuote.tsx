@@ -1,44 +1,19 @@
 import { ABOUT_PHILOSOPHY_QUOTE, HOME_ABOUT_TEAM } from "@/lib/about-data";
 
-const QUOTE_FOLLOWUP = [
-  HOME_ABOUT_TEAM.paragraphs[1],
-  HOME_ABOUT_TEAM.paragraphs[3],
-] as const;
+const QUOTE_FOLLOWUP = [HOME_ABOUT_TEAM.paragraphs[1], HOME_ABOUT_TEAM.paragraphs[3]] as const;
 
-function QuoteText({ text }: { text: string }) {
-  const parts = text.split(/("it's personal\.")/i);
-
-  return (
-    <>
-      {parts.map((part, index) =>
-        part.toLowerCase() === `"it's personal."` ? (
-          <span key={index} className="abt-quote-accent">
-            {part}
-          </span>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
-
+/** The quote: one dark, quiet band; the quote centred in cream, the follow-up left-aligned beneath it. */
 export default function AboutQuote() {
   return (
-    <section className="abt-quote">
-      <div className="abt-quote-inner hv2-wrap">
-        <div className="abt-quote-main">
-          <span className="abt-quote-mark" aria-hidden="true">
-            &ldquo;
-          </span>
-          <p className="abt-quote-text hv2-serif">
-            <QuoteText text={ABOUT_PHILOSOPHY_QUOTE} />
-          </p>
-        </div>
-
-        <div className="abt-quote-followup">
+    <section className="ds ds-section aq">
+      <div className="ds-wrap aq-inner">
+        <blockquote className="ds-h2 aq-quote">{ABOUT_PHILOSOPHY_QUOTE}</blockquote>
+        <div className="aq-rule" aria-hidden />
+        <div className="aq-body">
           {QUOTE_FOLLOWUP.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph} className="ds-body">
+              {paragraph}
+            </p>
           ))}
         </div>
       </div>

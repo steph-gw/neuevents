@@ -1,47 +1,68 @@
 import Image from "next/image";
 import Link from "next/link";
-import PhotoCreditOverlay from "@/components/PhotoCreditOverlay";
 import { HOME_SERVICES } from "@/lib/data";
 import { HOME_SERVICE_LEARN_MORE } from "@/lib/service-links";
 
+/** "What We Offer": heading stays in place on warm paper while the four services scroll beside it. */
 export default function Services() {
   return (
-    <section className="hv2-section" id="services">
-      <div className="hv2-wrap">
-        <div className="hv2-section-head">
-          <span className="hv2-eyebrow">What We Offer</span>
-          <h2 className="hv2-serif">
-            Our <em>Services</em>
-          </h2>
+    <section className="ds ds-section ds-section--paper" id="services">
+      <div className="ds-wrap d-grid">
+        <div className="d-side">
+          <header className="ds-head ds-head--left">
+            <span className="ds-label">What We Offer</span>
+            <h2 className="ds-h2">Our Services</h2>
+          </header>
+          <p className="ds-body d-intro">
+            From weddings and corporate events to celebrations of life and
+            travel resources — neu events brings thoughtful planning and
+            seamless execution to every occasion.
+          </p>
+          <Link href="/services" className="ds-btn">
+            Explore Our Services
+          </Link>
         </div>
 
-        <div className="hv2-services-grid">
-          {HOME_SERVICES.map((s, index) => (
-            <article key={s.titleLines.join("-")} className="hv2-service-card">
-              <div className="hv2-service-media">
-                <Image
-                  src={s.image}
-                  alt={s.imageAlt}
-                  fill
-                  sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw"
-                />
-                {"photoCredit" in s && s.photoCredit ? (
-                  <PhotoCreditOverlay
-                    name={s.photoCredit.name}
-                    href={s.photoCredit.href}
+        <div className="d-list">
+          {HOME_SERVICES.map((s, index) => {
+            const credit = "photoCredit" in s ? s.photoCredit : undefined;
+            return (
+              <article key={s.titleLines.join("-")} className="d-item">
+                <div className="d-img">
+                  <Image
+                    src={s.image}
+                    alt={s.imageAlt}
+                    fill
+                    sizes="(max-width: 900px) 100vw, 220px"
                   />
-                ) : null}
-              </div>
-              <h3 className="hv2-serif">{s.titleLines.join(" ")}</h3>
-              <p>{s.description}</p>
-              <Link href={HOME_SERVICE_LEARN_MORE[index]} className="hv2-service-link">
-                <span className="hv2-service-link-label">Learn More</span>
-                <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.5">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </Link>
-            </article>
-          ))}
+                </div>
+                <div className="d-text">
+                  <h3 className="ds-h3">{s.titleLines.join(" ")}</h3>
+                  <p className="ds-body">{s.description}</p>
+                  <div className="d-foot">
+                    <Link
+                      href={HOME_SERVICE_LEARN_MORE[index]}
+                      className="ds-link"
+                    >
+                      Learn More
+                    </Link>
+                    {credit ? (
+                      <span className="ds-credit">
+                        Photo{" "}
+                        <a
+                          href={credit.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {credit.name}
+                        </a>
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

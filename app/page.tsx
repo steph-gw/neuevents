@@ -8,6 +8,7 @@ import CtaBanner from "@/components/home/CtaBanner";
 import InstagramFeed from "@/components/home/InstagramFeed";
 import HomeTestimonials from "@/components/home/HomeTestimonials";
 import { buildPageMetadata } from "@/lib/metadata";
+import "./home-hero.css";
 import {
   SITE_BROWSER_TITLE,
   SITE_DESCRIPTION,

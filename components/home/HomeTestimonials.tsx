@@ -1,125 +1,103 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useRef, useState } from "react";
 import HOME_TESTIMONIALS from "@/lib/home-testimonials-data";
 
-function renderWithHighlight(text: string, highlight: string) {
-  const idx = text.indexOf(highlight);
-  if (idx === -1) return text;
+type Review = (typeof HOME_TESTIMONIALS)[number];
+const pad = (n: number) => String(n).padStart(2, "0");
 
+function Arrow({ dir }: { dir: "prev" | "next" }) {
   return (
-    <>
-      {text.slice(0, idx)}
-      <span className="hv2-quote-highlight">{highlight}</span>
-      {text.slice(idx + highlight.length)}
-    </>
-  );
-}
-
-function QuoteNavIcon({ direction }: { direction: "prev" | "next" }) {
-  if (direction === "prev") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-        <path d="M19 12H5M11 6l-6 6 6 6" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      <path d="M5 12h14M13 6l6 6-6 6" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+      <path d={dir === "prev" ? "M19 12H5M11 6l-6 6 6 6" : "M5 12h14M13 6l6 6-6 6"} />
     </svg>
   );
 }
 
+/** "Kind Words": a row of pull quotes that scrolls sideways; each opens its full review in a dialog. */
 export default function HomeTestimonials() {
-  const [current, setCurrent] = useState(0);
-  const total = HOME_TESTIMONIALS.length;
+  const track = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<Review | null>(null);
 
-  const goTo = useCallback(
-    (idx: number) => {
-      setCurrent(((idx % total) + total) % total);
-    },
-    [total],
-  );
+  const move = (d: number) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(".k-card");
+    el.scrollBy({ left: d * ((card?.offsetWidth ?? 400) + 32), behavior: "smooth" });
+  };
 
-  const t = HOME_TESTIMONIALS[current];
-  const paragraphs = t.text.split("\n\n").filter(Boolean);
+  const show = (r: Review) => {
+    setOpen(r);
+    dialog.current?.showModal();
+  };
+  const close = () => dialog.current?.close();
 
   return (
-    <section className="hv2-testimonial" id="testimonials">
-      <div className="hv2-wrap">
-        <div className="hv2-section-head">
-          <span className="hv2-eyebrow">Kind Words</span>
-          <h2 className="hv2-serif">
-            What Our <em>Clients Say</em>
-          </h2>
-        </div>
-
-        <div className="hv2-quote-stage">
-          <button
-            type="button"
-            className="hv2-quote-nav"
-            onClick={() => goTo(current - 1)}
-            aria-label="Previous testimonial"
-          >
-            <QuoteNavIcon direction="prev" />
+    <section className="ds ds-section ds-section--paper" id="testimonials">
+      <div className="ds-wrap k-head">
+        <header className="ds-head ds-head--left">
+          <span className="ds-label">Kind Words</span>
+          <h2 className="ds-h2">What Our Clients Say</h2>
+        </header>
+        <div className="k-arrows">
+          <button type="button" className="k-arrow" onClick={() => move(-1)} aria-label="Previous reviews">
+            <Arrow dir="prev" />
           </button>
-
-          <div className="hv2-quote-wrap">
-            <div className="hv2-quote-mark hv2-serif" aria-hidden>
-              &ldquo;
-            </div>
-            <div className="hv2-quote-text">
-              {paragraphs.map((para, i) => (
-                <p key={i}>{renderWithHighlight(para, t.highlight)}</p>
-              ))}
-            </div>
-            <p className="hv2-quote-author">— {t.author}</p>
-          </div>
-
-          <button
-            type="button"
-            className="hv2-quote-nav"
-            onClick={() => goTo(current + 1)}
-            aria-label="Next testimonial"
-          >
-            <QuoteNavIcon direction="next" />
-          </button>
-        </div>
-
-        <div className="hv2-quote-controls">
-          <button
-            type="button"
-            className="hv2-quote-nav hv2-quote-nav--mobile"
-            onClick={() => goTo(current - 1)}
-            aria-label="Previous testimonial"
-          >
-            <QuoteNavIcon direction="prev" />
-          </button>
-
-          <div className="hv2-quote-dots">
-            {HOME_TESTIMONIALS.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                className={i === current ? "active" : undefined}
-                onClick={() => goTo(i)}
-                aria-label={`Go to testimonial ${i + 1}`}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="hv2-quote-nav hv2-quote-nav--mobile"
-            onClick={() => goTo(current + 1)}
-            aria-label="Next testimonial"
-          >
-            <QuoteNavIcon direction="next" />
+          <button type="button" className="k-arrow" onClick={() => move(1)} aria-label="Next reviews">
+            <Arrow dir="next" />
           </button>
         </div>
       </div>
+
+      <div className="k-track" ref={track}>
+        {HOME_TESTIMONIALS.map((r, n) => (
+          <figure key={r.author} className="k-card">
+            <span className="k-num">{pad(n + 1)}</span>
+            <blockquote className="ds-h3">&ldquo;{r.quote}&rdquo;</blockquote>
+            <figcaption className="k-foot">
+              <span className="ds-label">{r.author}</span>
+              <button type="button" className="ds-link" onClick={() => show(r)}>
+                Read full review
+              </button>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <dialog
+        ref={dialog}
+        className="k-dialog"
+        aria-labelledby="k-dialog-title"
+        onClose={() => setOpen(null)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
+        {open ? (
+          <div className="k-dialog-inner">
+            <button type="button" className="k-close" onClick={close} aria-label="Close review">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <span className="ds-label">Kind Words</span>
+            <h3 className="ds-h3" id="k-dialog-title">
+              {open.author}
+            </h3>
+            <div className="k-full">
+              {open.text
+                .split("\n\n")
+                .filter(Boolean)
+                .map((para, i) => (
+                  <p key={i} className="ds-body">
+                    {para}
+                  </p>
+                ))}
+            </div>
+          </div>
+        ) : null}
+      </dialog>
     </section>
   );
 }

@@ -175,9 +175,7 @@ function SiteNav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const hasCreamHeader =
-    pathname === "/contact" || pathname === "/just-for-clients";
-  const hasCreamDeepHeader =
-    pathname === "/gallery" || pathname === "/tips-ideas";
+    pathname === "/contact";
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -245,7 +243,7 @@ function SiteNav() {
 
   return (
     <header
-      className={`site-header${scrolled ? " site-header--scrolled" : ""}${hasCreamHeader ? " site-header--cream" : ""}${hasCreamDeepHeader ? " site-header--cream-deep" : ""}`}
+      className={`site-header${isHome ? " site-header--home" : ""}${scrolled ? " site-header--scrolled" : ""}${hasCreamHeader ? " site-header--cream" : ""}`}
     >
       <nav
         className={`site-nav${menuOpen ? " site-nav--open" : ""}`}

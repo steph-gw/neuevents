@@ -1,9 +1,16 @@
 "use client";
 
-import HeroPolaroidStack from "@/components/home/HeroPolaroidStack";
-import AnniversaryBadgeV2 from "@/components/home/AnniversaryBadgeV2";
-import PlaceholderButton from "@/components/PlaceholderButton";
 import Image from "next/image";
+import PlaceholderButton from "@/components/PlaceholderButton";
+import HeroSlideshow from "@/components/home/HeroSlideshow";
+
+const HERO_TAGS = [
+  "Weddings",
+  "Events",
+  "Celebrations of Life",
+  "Travel",
+  "Hawaii",
+] as const;
 
 const PRESS_LOGOS = [
   {
@@ -12,7 +19,7 @@ const PRESS_LOGOS = [
     href: "https://www.theknot.com/marketplace/neu-events-honolulu-hi-211110",
     width: 393,
     height: 128,
-    displayHeight: 22,
+    displayHeight: 20,
   },
   {
     src: "/images/press/owa.png",
@@ -20,7 +27,7 @@ const PRESS_LOGOS = [
     href: "https://www.oahuweddingassociation.com/",
     width: 200,
     height: 200,
-    displayHeight: 44,
+    displayHeight: 40,
   },
   {
     src: "/images/press/equally-wed.png",
@@ -28,77 +35,73 @@ const PRESS_LOGOS = [
     href: "https://equallywed.com/hawaii-ranch-styled-lesbian-wedding/",
     width: 300,
     height: 45,
-    displayHeight: 16,
+    displayHeight: 14,
   },
 ] as const;
 
+function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
 export default function Hero() {
-  const scrollToServices = () => {
-    document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToTeam = () => {
-    document.getElementById("team")?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
-    <>
-      <section className="hv2-hero" id="home">
-        <div className="hv2-hero-inner">
-          <div className="hv2-hero-text">
-            <div className="hv2-hero-tags">
-              <span>Weddings</span>
-              <span>Events</span>
-              <span>Celebrations of Life</span>
-              <span>Travel</span>
-              <span>Hawaii</span>
-            </div>
-            <h1 className="hv2-hero-title">
-              <span className="hv2-hero-title-line">Where life&apos;s biggest</span>
-              <span className="hv2-hero-title-line">moments deserve</span>
-              <span className="hv2-accent">beautiful planning.</span>
-            </h1>
-            <div className="hv2-hero-actions">
-              <PlaceholderButton className="hv2-btn-primary" onClick={scrollToServices}>
-                Explore Our Services
-              </PlaceholderButton>
-              <button type="button" className="hv2-text-link" onClick={scrollToTeam}>
-                Our Story <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <div className="hv2-hero-press">
-              <div className="hv2-hero-press-logos">
-                {PRESS_LOGOS.map((logo) => (
-                  <a
-                    key={logo.alt}
-                    href={logo.href}
-                    className="hv2-hero-press-logo"
-                    style={{ height: logo.displayHeight }}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={logo.alt}
-                  >
-                    <Image
-                      src={logo.src}
-                      alt=""
-                      width={logo.width}
-                      height={logo.height}
-                      style={{ height: logo.displayHeight, width: "auto" }}
-                    />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
+    <section className="hh" id="home">
+      <div className="hh-stage">
+        <div className="hh-frame">
+          <HeroSlideshow sizes="(max-width: 900px) 100vw, 1280px" />
+        </div>
 
-          <div className="hv2-hero-media">
-            <HeroPolaroidStack />
-            <div className="hv2-hero-badge">
-              <AnniversaryBadgeV2 className="hv2-hero-badge-svg" />
-            </div>
+        <div className="hh-meta">
+          <p className="hh-tags">
+            {HERO_TAGS.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </p>
+          <div className="hh-press">
+            {PRESS_LOGOS.map((logo) => (
+              <a
+                key={logo.alt}
+                href={logo.href}
+                className="hh-press-logo"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={logo.alt}
+              >
+                <Image
+                  src={logo.src}
+                  alt=""
+                  width={logo.width}
+                  height={logo.height}
+                  style={{ height: logo.displayHeight, width: "auto" }}
+                />
+              </a>
+            ))}
           </div>
         </div>
-      </section>
-    </>
+
+        <h1 className="hh-title">
+          <span className="hh-line">
+            Where life&apos;s biggest moments deserve
+          </span>
+          <em className="hh-line">beautiful planning.</em>
+        </h1>
+      </div>
+
+      <div className="hh-actions">
+        <PlaceholderButton
+          className="hh-btn"
+          onClick={() => scrollToId("services")}
+        >
+          Explore Our Services
+        </PlaceholderButton>
+        <button
+          type="button"
+          className="hh-link"
+          onClick={() => scrollToId("team")}
+        >
+          Our Story
+        </button>
+      </div>
+    </section>
   );
 }

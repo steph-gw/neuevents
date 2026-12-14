@@ -2,64 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { HOME_ABOUT_TEAM } from "@/lib/about-data";
 
-function AboutLead({ text }: { text: string }) {
-  const parts = text.split(/(neu events)/i);
-
-  return (
-    <p className="hv2-about-lead">
-      {parts.map((part, i) =>
-        part.toLowerCase() === "neu events" ? (
-          <span key={i} className="hv2-about-brand">
-            {part}
-          </span>
-        ) : (
-          part
-        ),
-      )}
-    </p>
-  );
-}
-
+/** "About Us": the team photo in the hero's wide frame, the story in two columns beneath. */
 export default function AboutSection() {
   const [lead, ...body] = HOME_ABOUT_TEAM.paragraphs;
 
   return (
-    <section className="hv2-section hv2-about" id="team">
-      <div className="hv2-wrap">
-        <div className="hv2-section-head">
-          <span className="hv2-eyebrow">About Us</span>
-          <h2 className="hv2-serif">
-            Meet the <em>Team</em>
-          </h2>
+    <section className="ds ds-section" id="team">
+      <div className="ds-wrap">
+        <header className="ds-head ds-head--center">
+          <span className="ds-label">About Us</span>
+          <h2 className="ds-h2">Meet the Team</h2>
+        </header>
+
+        <div className="ab-photo">
+          <Image
+            src={HOME_ABOUT_TEAM.image}
+            alt={HOME_ABOUT_TEAM.imageAlt}
+            fill
+            sizes="(max-width: 900px) 100vw, 1168px"
+            quality={90}
+          />
         </div>
+        <span className="ds-label ab-names">{HOME_ABOUT_TEAM.imageLabel}</span>
 
-        <div className="hv2-about-main">
-          <div className="hv2-about-top-row">
-            <div className="hv2-about-media">
-              <Image
-                src={HOME_ABOUT_TEAM.image}
-                alt={HOME_ABOUT_TEAM.imageAlt}
-                fill
-                className="hv2-about-media-image"
-                sizes="(max-width: 900px) 100vw, (max-width: 1200px) 46vw, 560px"
-                quality={90}
-              />
-              <div className="hv2-about-media-label">
-                <span>{HOME_ABOUT_TEAM.imageLabel}</span>
-              </div>
-            </div>
-
-            <AboutLead text={lead} />
-          </div>
-
-          <div className="hv2-about-body-group">
+        <div className="ab-cols">
+          <p className="ds-h3 ab-lead">{lead}</p>
+          <div className="ab-body">
             {body.map((paragraph) => (
-              <p key={paragraph} className="hv2-about-body">
+              <p key={paragraph} className="ds-body">
                 {paragraph}
               </p>
             ))}
-
-            <Link href="/about" className="hv2-btn-outline hv2-about-cta">
+            <Link href="/about" className="ds-link">
               Learn More
             </Link>
           </div>

@@ -191,7 +191,7 @@ export const CLIENT_PERK_CATEGORIES: ClientPerkCategory[] = [
     vendors: [
       {
         name: "Aloha Artisans",
-        description: "Preferred vendor discount",
+        description: "Mention preferred partner discount from neu events",
         image: "/images/client-perks/aloha-artisans.png",
         imageAlt: "Bride and groom dancing under a tent with string lights",
         website: "https://www.alohaartisans.com/",

@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { Instagram } from "react-feather";
 import { useQuery } from "convex/react";
 import { api } from "@/lib/convex";
 
 const INSTAGRAM_URL = "https://www.instagram.com/neuevents/";
 const INSTAGRAM_HANDLE = "@neuevents";
 
+/** Instagram: a slow, endless row of recent posts that pauses under the pointer. */
 export default function InstagramFeed() {
   const posts = useQuery(api.instagram.list, {});
 
@@ -15,20 +15,24 @@ export default function InstagramFeed() {
   if (posts && posts.length === 0) return null;
 
   const items = posts ?? Array.from({ length: 8 }, () => null);
+  // The row is drawn twice so it can loop without a gap; the copy is hidden from screen readers.
+  const loop = [...items, ...items];
 
   return (
-    <section className="hv2-section hv2-ig" id="instagram">
-      <div className="hv2-wrap">
-        <div className="hv2-ig-grid">
-          {items.map((post, i) => {
+    <section className="ds ds-section ix" id="instagram">
+      <div className="ds-wrap ix-head">
+        <span className="ds-label">{INSTAGRAM_HANDLE}</span>
+        <a href={INSTAGRAM_URL} className="ds-link" target="_blank" rel="noopener noreferrer">
+          Follow us
+        </a>
+      </div>
+
+      <div className="ix-viewport">
+        <div className={`ix-track${posts ? "" : " is-loading"}`}>
+          {loop.map((post, i) => {
+            const copy = i >= items.length;
             if (!post) {
-              return (
-                <div
-                  key={`ig-skeleton-${i}`}
-                  className="hv2-ig-tile hv2-ig-tile--skeleton"
-                  aria-hidden
-                />
-              );
+              return <div key={`ig-skeleton-${i}`} className="ix-tile" aria-hidden />;
             }
 
             const image = post.images[0];
@@ -37,47 +41,29 @@ export default function InstagramFeed() {
 
             return (
               <a
-                key={post._id}
+                key={`${post._id}-${i}`}
                 href={href}
-                className="hv2-ig-tile"
+                className="ix-tile"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`View this post on Instagram (${INSTAGRAM_HANDLE})`}
+                aria-hidden={copy || undefined}
+                tabIndex={copy ? -1 : undefined}
               >
                 {video ? (
-                  <video
-                    className="hv2-ig-media"
-                    src={video}
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                  />
+                  <video src={video} muted loop playsInline preload="metadata" />
                 ) : image ? (
                   <Image
                     src={image.url}
-                    alt={image.alt ?? `Neu Events on Instagram — ${i + 1}`}
+                    alt={image.alt ?? `Neu Events on Instagram — ${(i % items.length) + 1}`}
                     fill
-                    sizes="(max-width: 560px) 50vw, (max-width: 900px) 25vw, 12vw"
+                    sizes="240px"
                     quality={85}
-                    className="hv2-ig-media"
                   />
                 ) : null}
               </a>
             );
           })}
-        </div>
-
-        <div className="hv2-ig-cta">
-          <a
-            href={INSTAGRAM_URL}
-            className="hv2-btn-outline hv2-ig-btn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Instagram size={18} aria-hidden />
-            <span>Follow us</span>
-          </a>
         </div>
       </div>
     </section>

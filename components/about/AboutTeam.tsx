@@ -1,83 +1,60 @@
 import Image from "next/image";
-import { Mail } from "react-feather";
 import { ABOUT_TEAM_MEMBERS } from "@/lib/about-data";
 
+/** Our Team: portrait and bio side by side, swapping sides for each planner. Portraits share one size, cropped from the top. */
 export default function AboutTeam() {
   return (
-    <section className="abt-team">
-      <div className="hv2-wrap">
-        <header className="abt-team-header">
-          <p className="hv2-eyebrow">Our Team</p>
-          <h2 className="abt-team-title hv2-serif">
-            Meet the <em>Planners</em>
-          </h2>
+    <section className="ds ds-section at">
+      <div className="ds-wrap">
+        <header className="ds-head ds-head--center">
+          <span className="ds-label">Our Team</span>
+          <h2 className="ds-h2">Meet the Planners</h2>
         </header>
-      </div>
 
-      <div className="abt-member-list">
-        {ABOUT_TEAM_MEMBERS.map((member, index) => (
-          <article
-            key={member.id}
-            className={[
-              "abt-member",
-              index % 2 === 1 ? "abt-member--reverse" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <div className="abt-member-inner hv2-wrap">
-              <figure className="abt-member-media">
-                <div className="abt-member-image">
-                  <Image
-                    src={member.image}
-                    alt={member.imageAlt}
-                    fill
-                    sizes="(max-width: 900px) 100vw, 420px"
-                    quality={90}
-                  />
+        <div className="at-list">
+          {ABOUT_TEAM_MEMBERS.map((member, index) => (
+            <article key={member.id} className={`at-item${index % 2 === 1 ? " at-item--rev" : ""}`}>
+              <div className="at-img">
+                <Image
+                  src={member.image}
+                  alt={member.imageAlt}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 420px"
+                  quality={90}
+                />
+              </div>
+
+              <div className="at-text">
+                <div className="at-name">
+                  <h3 className="ds-h3">{member.name}</h3>
+                  {member.credentials ? <span className="ds-label">{member.credentials}</span> : null}
                 </div>
-              </figure>
-
-              <div className="abt-member-content">
-                <div className="abt-member-heading">
-                  <div className="abt-member-name-group">
-                    <h3 className="abt-member-name hv2-serif">{member.name}</h3>
-                    {member.credentials ? (
-                      <span className="abt-member-credentials">
-                        {member.credentials}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <a
-                    href={`mailto:${member.email}`}
-                    className="abt-member-email contact-info-link"
-                  >
-                    <Mail size={14} strokeWidth={1.5} aria-hidden />
-                    <span>{member.email}</span>
-                  </a>
-
+                <div className="at-bio">
+                  {member.bio.map((paragraph) => (
+                    <p key={paragraph} className="ds-body">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+                <div className="at-contact">
                   {member.consult ? (
                     <a
                       href={member.consult.bookingUrl}
-                      className="abt-member-book"
+                      className="ds-btn"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       Book with {member.consult.displayName}
                     </a>
                   ) : null}
-                </div>
-
-                <div className="abt-member-bio">
-                  {member.bio.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
+                  <a href={`mailto:${member.email}`} className="at-email">
+                    {member.email}
+                  </a>
                 </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

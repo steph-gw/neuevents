@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Gift, MapPin, Star, Tag } from "react-feather";
-import { PERKS_SECTIONS } from "@/lib/perks-data";
+import { PERKS_SECTIONS, type PerksSection } from "@/lib/perks-data";
 import { buildPageMetadata } from "@/lib/metadata";
 
+/* The same four photos clients see on the Client Access sign-in page (labels kept as alt context). */
 const ACCESS_FEATURES = [
-  { Icon: Tag, label: "Vendor Discounts" },
-  { Icon: Gift, label: "Promo Codes" },
-  { Icon: Star, label: "Exclusive Offers" },
-  { Icon: MapPin, label: "Hawai'i Partners" },
+  { label: "Vendor Discounts", image: "/images/client-perks/linens.png", alt: "Elegant event table setting with blush linens and florals" },
+  { label: "Promo Codes", image: "/images/client-perks/flashlab.png", alt: "FlashLab photo booth at an outdoor event" },
+  { label: "Exclusive Offers", image: "/images/client-perks/porsche.png", alt: "White Porsche convertible rental" },
+  { label: "Hawai'i Partners", image: "/images/client-perks/canoe-cooler.jpg", alt: "Canoe cooler from The Nalu Collective" },
 ] as const;
 
 export const metadata: Metadata = buildPageMetadata({
@@ -22,122 +22,135 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/perks-and-benefits",
 });
 
+/** "contact us" / "Reach out to us" link to the contact page. */
 function linkifyContact(text: string) {
-  if (text.includes("contact us")) {
-    const [before, after] = text.split("contact us");
-    return (
-      <>
-        {before}
-        <Link href="/contact">contact us</Link>
-        {after}
-      </>
-    );
+  for (const phrase of ["contact us", "Reach out to us"]) {
+    if (text.includes(phrase)) {
+      const [before, after] = text.split(phrase);
+      return (
+        <>
+          {before}
+          <Link href="/contact" className="ds-inline">
+            {phrase}
+          </Link>
+          {after}
+        </>
+      );
+    }
   }
-
-  if (text.includes("Reach out to us")) {
-    const [before, after] = text.split("Reach out to us");
-    return (
-      <>
-        {before}
-        <Link href="/contact">Reach out to us</Link>
-        {after}
-      </>
-    );
-  }
-
   return text;
+}
+
+function Perk({ p, low }: { p: PerksSection; low: boolean }) {
+  return (
+    <article className={`pxa-item${low ? " pxa-low" : ""}`}>
+      <div className="px-img pxa-img">
+        <Image src={p.image} alt={p.imageAlt} fill sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 380px" quality={90} />
+      </div>
+      {p.photoCredit ? (
+        <span className="ds-credit">
+          Photo{" "}
+          <a href={p.photoCredit.href} target="_blank" rel="noopener noreferrer">
+            {p.photoCredit.label.replace(/^BY\s+/i, "")}
+          </a>
+        </span>
+      ) : null}
+      <span className="ds-label">{p.eyebrow}</span>
+      <h2 className="ds-h3">
+        {p.title} {p.titleEm}
+      </h2>
+      {p.paragraphs.map((t) => (
+        <p key={t} className="ds-body">
+          {linkifyContact(t)}
+        </p>
+      ))}
+    </article>
+  );
 }
 
 export default function PerksPage() {
   return (
-    <main className="perks-v2-page">
-
-      {/* Hero */}
-      <section className="ideas-hero">
-        <div className="ideas-hero-inner hv2-wrap">
-          <p className="ideas-hero-eyebrow">Perks &amp; Benefits</p>
-          <h1 className="ideas-hero-title">
-            Client <span className="ideas-hero-title-accent">Perks</span>
-          </h1>
-          <p className="ideas-hero-lead">
-            As a client of neu events, enjoy various perks and &ldquo;value-added&rdquo;
-            benefits designed to make your celebration — and those of the people
-            you love — even more special.
-          </p>
-        </div>
-      </section>
-
-      {/* 3-card grid */}
-      <section className="perks-v2-cards">
-        <div className="perks-v2-cards-grid hv2-wrap">
-          {PERKS_SECTIONS.map((section) => (
-            <article key={section.id} className="perks-v2-card">
-              <figure className="perks-v2-card-media">
-                <div className="perks-v2-card-image">
-                  <Image
-                    src={section.image}
-                    alt={section.imageAlt}
-                    fill
-                    sizes="(max-width: 700px) 100vw, 33vw"
-                    quality={90}
-                  />
-                  {section.photoCredit ? (
-                    <figcaption className="perks-v2-card-credit">
-                      <a
-                        href={section.photoCredit.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span>{section.photoCredit.label}</span>
-                      </a>
-                    </figcaption>
-                  ) : null}
-                </div>
-              </figure>
-              <div className="perks-v2-card-content">
-                <p className="hv2-eyebrow perks-v2-card-eyebrow">{section.eyebrow}</p>
-                <h2 className="perks-v2-card-title hv2-serif">
-                  {section.title} <em>{section.titleEm}</em>
-                </h2>
-                <div className="perks-v2-card-body">
-                  {section.paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{linkifyContact(paragraph)}</p>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-
-          <div className="perks-v2-access-panel">
-            <div className="perks-v2-access-text">
-              <p className="hv2-eyebrow">Client Access</p>
-              <h2 className="perks-v2-access-title hv2-serif">
-                Exclusive <em>Perks</em>
-              </h2>
-              <p className="perks-v2-access-lead">
-                Current neu events clients can access our curated list of vendor
-                discounts, promo codes, and exclusive offers from our trusted
-                partners across Hawai&apos;i.
-              </p>
-              <Link href="/just-for-clients" className="perks-v2-access-btn">
-                Access Client Perks →
-              </Link>
-            </div>
-
-            <div className="perks-v2-access-features" aria-hidden="true">
-              {ACCESS_FEATURES.map(({ Icon, label }) => (
-                <div key={label} className="perks-v2-access-feature">
-                  <span className="perks-v2-access-feature-icon">
-                    <Icon size={22} strokeWidth={1.5} />
-                  </span>
-                  <span className="perks-v2-access-feature-label">{label}</span>
-                </div>
-              ))}
-            </div>
+    <main>
+      <section className="ds ds-section pxa">
+        <div className="ds-wrap">
+          <header className="ds-head ds-head--center">
+            <span className="ds-label">Perks &amp; Benefits</span>
+            <h1 className="ds-display">Client Perks</h1>
+            <p className="ds-body ds-head-lead">
+              As a client of neu events, enjoy various perks and &ldquo;value-added&rdquo; benefits designed
+              to make your celebration — and those of the people you love — even more special.
+            </p>
+          </header>
+          <div className="pxa-grid">
+            {PERKS_SECTIONS.map((p, i) => (
+              <Perk key={p.id} p={p} low={i === 1} />
+            ))}
           </div>
         </div>
       </section>
 
+      <section className="ds px-partner" aria-labelledby="preferred-partner">
+        <div className="ds-wrap px-partner-grid">
+          <a
+            href="https://www.alohaartisans.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-img px-partner-img"
+            aria-label="Visit Aloha Artisans"
+          >
+            <Image
+              src="/images/client-perks/aloha-artisans.png"
+              alt="Bride and groom dancing under a tent with string lights"
+              fill
+              sizes="(max-width: 900px) 100vw, 640px"
+              quality={90}
+            />
+          </a>
+          <div className="px-partner-text">
+            <span className="ds-label">Preferred Rental Partner</span>
+            <h2 className="ds-h2" id="preferred-partner">
+              Aloha Artisans
+            </h2>
+            <p className="ds-body">
+              Aloha Artisans is our preferred rental partner. As a neu events client, enjoy a preferred
+              partner discount from neu events on your Aloha Artisans rentals.
+            </p>
+            <a
+              href="https://www.alohaartisans.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ds-btn ds-btn--outline"
+            >
+              Visit Aloha Artisans ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="ds ds-section ds-section--paper pxa-access">
+        <div className="ds-wrap pxa-access-grid">
+          <div className="px-access-text">
+            <span className="ds-label">Client Access</span>
+            <h2 className="ds-h2">Exclusive Perks</h2>
+            <p className="ds-body">
+              Current neu events clients can access our curated list of vendor discounts, promo codes, and
+              exclusive offers from our trusted partners across Hawai&apos;i.
+            </p>
+            <Link href="/just-for-clients" className="ds-btn">
+              Access Client Perks →
+            </Link>
+          </div>
+          <ul className="pxa-tiles" aria-hidden="true">
+            {ACCESS_FEATURES.map((f) => (
+              <li key={f.label}>
+                <span className="pxa-tile-img">
+                  <Image src={f.image} alt="" fill sizes="(max-width: 900px) 45vw, 300px" quality={85} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </main>
   );
 }

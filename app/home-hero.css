@@ -1,0 +1,243 @@
+/* ─── Home hero: photographs in a wide frame, headline set below like a title card ─── */
+
+.hh {
+  --hh-primary: #685a59;
+  --hh-primary-hover: #5a4d4c;
+  --hh-primary-press: #4c4140;
+  --hh-ink: #2b2423;
+  --hh-gold: #9a7b4f;
+  --hh-sand: #e9e0d2;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hh-gutter: clamp(20px, 5.5vw, 80px);
+  --hh-width: var(--chrome-width);
+
+  min-height: calc(100svh - 92px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #ffffff;
+  color: var(--hh-ink);
+  font-family: var(--font-site-sans), system-ui, sans-serif;
+  padding: 12px 0 clamp(28px, 4vh, 44px);
+}
+
+.hh ::selection {
+  background: var(--hh-primary);
+  color: #fbf8f4;
+}
+
+/* Photo, tags and headline share one column whose width is set by the headline's longest line,
+   so the photo always spans exactly as wide as the text below it. */
+.hh-stage {
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--hh-gutter));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Photo frame + slideshow */
+.hh-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1120 / 380;
+  background: var(--hh-sand);
+}
+
+.hh-slides {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hh-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 1400ms ease,
+    transform 7000ms linear;
+}
+
+.hh-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Tags and press row under the photo */
+.hh-meta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 18px;
+  color: var(--hh-primary);
+}
+
+.hh-tags {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.hh-tags span:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 16px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--hh-gold);
+  transform: translateY(-1px);
+}
+
+.hh-press {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.hh-press-logo {
+  display: block;
+  opacity: 0.55;
+  filter: grayscale(1);
+  transition: opacity 200ms ease;
+}
+
+/* Headline */
+.hh-title {
+  margin: clamp(28px, 4.5vh, 48px) 0 0;
+  padding: 0;
+  text-align: center;
+  font-family: var(--font-site-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.3rem, 4.8vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--hh-ink);
+  text-wrap: balance;
+}
+
+.hh-title em {
+  font-style: italic;
+  color: var(--hh-gold);
+}
+
+.hh-line {
+  display: block;
+}
+
+/* Actions */
+.hh-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  margin-top: clamp(28px, 4.5vh, 44px);
+}
+
+.hh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  padding: 0 38px;
+  background: var(--hh-primary);
+  color: #fbf8f4;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background 200ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.hh-btn:active {
+  background: var(--hh-primary-press);
+  transform: scale(0.97);
+}
+
+.hh-link {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hh-ink);
+  cursor: pointer;
+}
+
+.hh-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transition: transform 300ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hh-btn:hover {
+    background: var(--hh-primary-hover);
+  }
+  .hh-link:hover::after {
+    transform: scaleX(0);
+  }
+  .hh-press-logo:hover {
+    opacity: 0.9;
+  }
+}
+
+.hh-btn:focus-visible,
+.hh-link:focus-visible,
+.hh-press-logo:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-slide,
+  .hh-slide.is-active {
+    transform: none;
+    transition: opacity 800ms ease;
+  }
+}
+
+@media (max-width: 900px) {
+  .hh {
+    min-height: 0;
+    padding-bottom: 56px;
+  }
+  .hh-frame {
+    aspect-ratio: 4 / 3;
+  }
+  .hh-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hh-tags {
+    display: none;
+  }
+  .hh-actions {
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+}

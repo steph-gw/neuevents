@@ -5,6 +5,9 @@ import {
 } from "@/lib/convex-server";
 import { getSiteUrl } from "@/lib/site";
 
+// Rebuild hourly so newly added albums appear without a redeploy.
+export const revalidate = 3600;
+
 const STATIC_ROUTES = [
   { path: "/", changeFrequency: "weekly" as const, priority: 1 },
   { path: "/about", changeFrequency: "monthly" as const, priority: 0.8 },

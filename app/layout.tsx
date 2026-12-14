@@ -20,8 +20,11 @@ import {
   buildOrganizationSchema,
   buildWebSiteSchema,
 } from "@/lib/structured-data";
+import { siteDisplay, siteSans, siteSerifSmall } from "@/lib/fonts";
 import "./globals.css";
 import "./home-v2.css";
+import "./site-header.css";
+import "./design-system.css";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -83,7 +86,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${alice.variable} ${outfit.variable}`}
+      className={`${cormorant.variable} ${alice.variable} ${outfit.variable} ${siteDisplay.variable} ${siteSans.variable} ${siteSerifSmall.variable}`}
     >
       <head>
         <link rel="preconnect" href="https://api.leadconnectorhq.com" />

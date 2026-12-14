@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GalleryDetailClient from "@/components/gallery/GalleryDetailClient";
 import StructuredData from "@/components/StructuredData";
-import { fetchGalleryBySlug } from "@/lib/convex-server";
+import { fetchGalleryBySlug, fetchGalleryList } from "@/lib/convex-server";
 import { richTextToPlain, toTitleCase } from "@/lib/gallery-types";
 import { buildPageMetadata } from "@/lib/metadata";
 import type { RichTextSegment } from "@/lib/gallery-types";
@@ -75,6 +75,11 @@ export default async function GalleryDetailPage({ params, searchParams }: Props)
   const entry = await fetchGalleryBySlug(slug, type);
   if (!entry) notFound();
 
+  // Only what the Previous / Next links need, so the page stays light.
+  const allEntries = await fetchGalleryList()
+    .then((list) => list.map(({ _id, name, slug, type, date }) => ({ _id, name, slug, type, date })))
+    .catch(() => undefined);
+
   const cover = entry.images[entry.coverIndex ?? 0] ?? entry.images[0];
   const description = richTextToPlain(entry.description as RichTextSegment[]);
   const galleryEntrySchema = buildGalleryEntrySchema({
@@ -104,6 +109,8 @@ export default async function GalleryDetailPage({ params, searchParams }: Props)
         type={type}
         collection={collection}
         tab={tab === "weddings" || tab === "events" ? tab : "all"}
+        initialEntry={entry}
+        initialAll={allEntries}
       />
     </>
   );

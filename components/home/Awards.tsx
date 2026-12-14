@@ -1,50 +1,24 @@
 import Image from "next/image";
-import { GOVERNOR_MESSAGE } from "@/lib/data";
+import { GOVERNOR_MESSAGE as G } from "@/lib/data";
 
+/** "Recognized Excellence": the state seal on a paper panel, the governor's message beside it. */
 export default function Awards() {
   return (
-    <section className="hv2-gov" id="awards">
-      <div className="hv2-wrap">
-        <div className="hv2-gov-inner">
-          <div className="hv2-section-head">
-            <span className="hv2-eyebrow">Recognized Excellence</span>
-            <h2 className="hv2-serif">
-              A Special Message from Governor
-              <br />
-              <em>Josh Green, M.D.</em>
-            </h2>
-          </div>
-
-          <div className="hv2-gov-featured">
-            <div className="hv2-gov-main">
-              <div className="hv2-seal">
-                <Image
-                  src={GOVERNOR_MESSAGE.image}
-                  alt={GOVERNOR_MESSAGE.imageAlt}
-                  width={180}
-                  height={180}
-                  className="hv2-seal-img"
-                />
-              </div>
-
-              <div className="hv2-gov-copy">
-                <p className="hv2-gov-meta">
-                  Presented to {GOVERNOR_MESSAGE.presentedTo} · {GOVERNOR_MESSAGE.date}
-                </p>
-                <p className="hv2-body-text">{GOVERNOR_MESSAGE.message}</p>
-              </div>
-            </div>
-
-            <div className="hv2-gov-sign">
-              <Image
-                src={GOVERNOR_MESSAGE.signature}
-                alt={GOVERNOR_MESSAGE.signatureAlt}
-                width={254}
-                height={98}
-                className="hv2-gov-signature"
-              />
-            </div>
-          </div>
+    <section className="ds ds-section" id="awards">
+      <div className="ds-wrap rx">
+        <div className="rx-seal">
+          <Image src={G.image} alt={G.imageAlt} width={180} height={180} />
+        </div>
+        <div className="rx-text">
+          <header className="ds-head ds-head--left">
+            <span className="ds-label">Recognized Excellence</span>
+            <h2 className="ds-h2">A Special Message from Governor Josh Green, M.D.</h2>
+          </header>
+          <span className="ds-label rx-meta">
+            Presented to {G.presentedTo} · {G.date}
+          </span>
+          <p className="ds-body">{G.message}</p>
+          <Image src={G.signature} alt={G.signatureAlt} width={254} height={98} className="rx-sign" />
         </div>
       </div>
     </section>

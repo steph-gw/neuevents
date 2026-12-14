@@ -1,0 +1,8 @@
+/* /index_old is a frozen backup: keep the fonts the page had before the redesign. */
+.index-old-fonts {
+  --hv2-serif: var(--font-alice), "Alice", Georgia, serif;
+  --hv2-sans: var(--font-outfit), "Outfit", system-ui, sans-serif;
+  --display: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--hv2-sans);
+}

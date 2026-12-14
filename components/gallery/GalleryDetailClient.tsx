@@ -8,55 +8,12 @@ import { api } from "@/lib/convex";
 import { toTitleCase } from "@/lib/gallery-types";
 import RichText from "@/components/gallery/RichText";
 import Lightbox from "@/components/gallery/Lightbox";
+import type { Doc } from "@/convex/_generated/dataModel";
 
 type Segment = { type: "text"; text: string } | { type: "link"; text: string; href: string };
 
 function hasContent(segs: Segment[]): boolean {
   return segs.some((s) => s.text.trim().length > 0);
-}
-
-function ChevronIcon({ dir }: { dir: "left" | "right" }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      {dir === "left" ? <path d="m15 18-6-6 6-6" /> : <path d="m9 18 6-6-6-6" />}
-    </svg>
-  );
-}
-
-function CameraIcon() {
-  return (
-    <svg
-      className="gal-detail-meta-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </svg>
-  );
-}
-
-function MapPinIcon() {
-  return (
-    <svg
-      className="gal-detail-meta-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
 }
 
 function collectionForType(type: string): string {
@@ -85,14 +42,19 @@ export default function GalleryDetailClient({
   type,
   collection,
   tab = "all",
+  initialEntry,
+  initialAll,
 }: {
   slug: string;
   type: string;
   collection: string;
   tab?: string;
+  initialEntry?: Doc<"gallery"> | null;
+  initialAll?: Pick<Doc<"gallery">, "_id" | "name" | "slug" | "type" | "date">[];
 }) {
-  const entry = useQuery(api.gallery.getBySlug, { slug, type });
-  const allEntries = useQuery(api.gallery.list, {});
+  // Live data once connected; the server's copy until then, so the first HTML has the full album.
+  const entry = useQuery(api.gallery.getBySlug, { slug, type }) ?? initialEntry;
+  const allEntries = useQuery(api.gallery.list, {}) ?? initialAll;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Build the sibling list to match the gallery listing the visitor came from:
@@ -109,9 +71,9 @@ export default function GalleryDetailClient({
 
   if (entry === undefined) {
     return (
-      <main className="gal-detail-page">
-        <div className="hv2-wrap gal-detail-inner">
-          <div className="gal-detail-skeleton" aria-busy="true" aria-label="Loading…" />
+      <main className="ds ds-section axa">
+        <div className="axa-wrap">
+          <div className="ax-loading gx-skel" aria-busy="true" aria-label="Loading…" />
         </div>
       </main>
     );
@@ -119,10 +81,10 @@ export default function GalleryDetailClient({
 
   if (entry === null) {
     return (
-      <main className="gal-detail-page">
-        <div className="hv2-wrap gal-detail-not-found-wrap">
-          <p className="gal-detail-not-found">Not found.</p>
-          <Link href={backHref} className="hv2-btn-primary">
+      <main className="ds ds-section axa">
+        <div className="axa-wrap axa-head">
+          <p className="ds-body">Not found.</p>
+          <Link href={backHref} className="ds-btn">
             ← Back to Gallery
           </Link>
         </div>
@@ -134,123 +96,108 @@ export default function GalleryDetailClient({
   // When an entry has a film, its listing cover isn't repeated in the photo
   // grid below the video.
   const coverIdx = entry.coverIndex ?? 0;
-  const images = videoId
-    ? entry.images.filter((_, i) => i !== coverIdx)
-    : entry.images;
+  const images = videoId ? entry.images.filter((_, i) => i !== coverIdx) : entry.images;
   const locationSegs = entry.location as Segment[];
   const photographySegs = entry.photography as Segment[];
   const descriptionSegs = entry.description as Segment[];
+  const styled = entry.slug === "styled-photo-shoot" || entry.slug === "equally-wed-photoshoot";
+  const badge = entry.type === "wedding" ? "Wedding" : styled ? "Styled Shoot" : "Event";
 
   const currentIndex = siblings?.findIndex((e) => e.slug === slug) ?? -1;
   const prev = siblings && currentIndex > 0 ? siblings[currentIndex - 1] : null;
   const next =
-    siblings && currentIndex >= 0 && currentIndex < siblings.length - 1
-      ? siblings[currentIndex + 1]
-      : null;
+    siblings && currentIndex >= 0 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
 
   return (
-    <main className="gal-detail-page">
-      <section className="gal-detail-body">
-        <div className="hv2-wrap gal-detail-inner">
-          <Link href={backHref} className="gal-detail-back">
-            <ChevronIcon dir="left" />
-            <span>Back</span>
-          </Link>
+    <main className="ds ds-section axa">
+      <div className="axa-wrap">
+        <Link href={backHref} className="ax-back">
+          ← Back
+        </Link>
 
-          <header className="gal-detail-head">
-            <h1 className="gal-detail-title hv2-serif">{toTitleCase(entry.name)}</h1>
-            {hasContent(locationSegs) && (
-              <p className="gal-detail-location gal-detail-meta">
-                <MapPinIcon />
+        <header className="axa-head">
+          <span className="ds-label">{badge}</span>
+          <h1 className="ds-display ax-title">{toTitleCase(entry.name)}</h1>
+          {hasContent(locationSegs) || hasContent(photographySegs) ? (
+            <p className="ax-meta-line">
+              {hasContent(locationSegs) ? (
                 <span>
                   <RichText segments={locationSegs} />
                 </span>
-              </p>
-            )}
-            {hasContent(photographySegs) && (
-              <p className="gal-detail-credit gal-detail-meta">
-                <CameraIcon />
+              ) : null}
+              {hasContent(locationSegs) && hasContent(photographySegs) ? <span aria-hidden>·</span> : null}
+              {hasContent(photographySegs) ? (
                 <span>
                   <RichText segments={photographySegs} />
                 </span>
-              </p>
-            )}
-          </header>
-
-          {hasContent(descriptionSegs) && (
-            <div className="gal-detail-description">
+              ) : null}
+            </p>
+          ) : null}
+          {hasContent(descriptionSegs) ? (
+            <p className="ds-body ax-desc axa-desc">
               <RichText segments={descriptionSegs} />
-            </div>
-          )}
+            </p>
+          ) : null}
+        </header>
 
-          {videoId && (
-            <div className="gal-detail-video">
-              <iframe
-                src={`https://www.youtube.com/embed/${videoId}`}
-                title={`${entry.name} — film`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-          )}
+        {videoId ? (
+          <div className="ax-film">
+            <iframe
+              src={`https://www.youtube.com/embed/${videoId}`}
+              title={`${entry.name} — film`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        ) : null}
 
-          {images.length > 0 && (
-            <div className="gal-detail-grid">
-              {images.map((img, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className="gal-detail-grid-item"
-                  onClick={() => setLightboxIndex(i)}
-                  aria-label={`View photo ${i + 1}`}
-                >
-                  <Image
-                    src={img.url}
-                    alt={img.alt ?? `${entry.name} — photo ${i + 1}`}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                    quality={85}
-                  />
-                </button>
-              ))}
-            </div>
-          )}
+        {images.length > 0 ? (
+          <div className="axa-grid">
+            {images.map((img, i) => (
+              <button
+                key={i}
+                type="button"
+                className="ax-photo axa-photo"
+                onClick={() => setLightboxIndex(i)}
+                aria-label={`View photo ${i + 1}`}
+              >
+                <Image
+                  src={img.url}
+                  alt={img.alt ?? `${entry.name} — photo ${i + 1}`}
+                  fill
+                  sizes="(max-width: 900px) 50vw, 380px"
+                  quality={85}
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
 
-          {(prev || next) && (
-            <nav className="gal-detail-nav" aria-label="Gallery navigation">
-              {prev ? (
-                <Link
-                  href={`/gallery/${collectionForType(prev.type)}/${prev.slug}${tabSuffix}`}
-                  className="gal-detail-nav-link gal-detail-nav-link--prev"
-                >
-                  <ChevronIcon dir="left" />
-                  <span className="gal-detail-nav-text">
-                    <span className="gal-detail-nav-label">Previous</span>
-                    <span className="gal-detail-nav-name">{prev.name}</span>
-                  </span>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {next ? (
-                <Link
-                  href={`/gallery/${collectionForType(next.type)}/${next.slug}${tabSuffix}`}
-                  className="gal-detail-nav-link gal-detail-nav-link--next"
-                >
-                  <span className="gal-detail-nav-text">
-                    <span className="gal-detail-nav-label">Next</span>
-                    <span className="gal-detail-nav-name">{next.name}</span>
-                  </span>
-                  <ChevronIcon dir="right" />
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          )}
-        </div>
-      </section>
+        {prev || next ? (
+          <nav className="ax-nav" aria-label="Gallery navigation">
+            {prev ? (
+              <Link href={`/gallery/${collectionForType(prev.type)}/${prev.slug}${tabSuffix}`} className="ax-nav-link">
+                <span className="ds-label">← Previous</span>
+                <span className="ds-h3">{toTitleCase(prev.name)}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Link
+                href={`/gallery/${collectionForType(next.type)}/${next.slug}${tabSuffix}`}
+                className="ax-nav-link ax-nav-link--next"
+              >
+                <span className="ds-label">Next →</span>
+                <span className="ds-h3">{toTitleCase(next.name)}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        ) : null}
+      </div>
 
       <Lightbox
         images={images}

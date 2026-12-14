@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CONTACT_SOCIAL_LINKS, SOCIAL_ICONS } from "@/components/SocialIcons";
 import {
@@ -14,7 +16,7 @@ function LegacyFooter() {
   return (
     <footer>
       <div className="footer-bottom">
-        <p className="footer-copy">© 2026 neu events. All rights reserved.</p>
+        <p className="footer-copy">© {new Date().getFullYear()} neu events. All rights reserved.</p>
 
         <div className="footer-social">
           {CONTACT_SOCIAL_LINKS.map(({ label, href }) => {
@@ -38,26 +40,35 @@ function LegacyFooter() {
   );
 }
 
+/** Site footer: deep brown, logo with tagline, then Contact and Follow columns. */
 function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="site-footer-inner">
-        <p className="site-footer-copy">© 2026 neu events. All rights reserved.</p>
+    <footer className="ds fx">
+      <div className="ds-wrap fx-grid">
+        <div className="fx-brand">
+          <Link href="/" aria-label="neu events home" className="fx-logo">
+            <Image
+              src="/images/logo.png"
+              alt="neuevents logo - Naturally Elegant & Unforgettable"
+              width={88}
+              height={85}
+            />
+          </Link>
+          <p className="fx-note">Naturally Elegant &amp; Unforgettable</p>
+        </div>
 
-        <div className="site-footer-end">
-          <p className="site-footer-details">
-            <span>{CONTACT_MAILING_ADDRESS}</span>
-            <span className="site-footer-dot" aria-hidden>
-              ·
-            </span>
+        <div>
+          <span className="ds-label fx-label">Contact</span>
+          <div className="fx-list">
             <a href={CONTACT_OFFICE_PHONE_HREF}>{CONTACT_OFFICE_PHONE}</a>
-            <span className="site-footer-dot" aria-hidden>
-              ·
-            </span>
             <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
-          </p>
+            <span>{CONTACT_MAILING_ADDRESS}</span>
+          </div>
+        </div>
 
-          <div className="site-footer-social">
+        <div>
+          <span className="ds-label fx-label">Follow</span>
+          <div className="fx-social">
             {CONTACT_SOCIAL_LINKS.map(({ label, href }) => {
               const Icon = SOCIAL_ICONS[label];
               return (
@@ -68,12 +79,16 @@ function SiteFooter() {
                   rel="noopener noreferrer"
                   aria-label={label}
                 >
-                  <Icon size={16} strokeWidth={1.4} />
+                  <Icon size={18} strokeWidth={1.4} />
                 </a>
               );
             })}
           </div>
         </div>
+      </div>
+
+      <div className="ds-wrap fx-bottom">
+        <p className="fx-copy">© {new Date().getFullYear()} neu events. All rights reserved.</p>
       </div>
     </footer>
   );

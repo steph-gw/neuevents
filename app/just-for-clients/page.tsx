@@ -14,7 +14,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function JustForClientsPage() {
   return (
-    <main className="client-perks-v2-page">
+    <main className="ds">
       <ClientPerksGate>
         <ClientPerksDirectory />
       </ClientPerksGate>

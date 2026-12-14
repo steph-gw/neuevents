@@ -1,67 +1,70 @@
 import Image from "next/image";
-import { TRAVEL_SERVICE_CARDS } from "@/lib/services-data";
+import { TRAVEL_SERVICE_CARDS, type TravelServiceCard } from "@/lib/services-data";
 
-function ExternalLinkIcon() {
+function TravelLink({ card }: { card: TravelServiceCard }) {
   return (
-    <svg
-      className="svc-v2-travel-card-cta-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      aria-hidden="true"
+    <a
+      href={card.ctaHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="ds-btn ds-btn--outline"
     >
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-      <path d="M15 3h6v6" />
-      <path d="M10 14 21 3" />
-    </svg>
+      {card.ctaLabel} ↗
+    </a>
   );
 }
 
+/** Travel Services: hotels lead large on the left; activities and car rental stack beside them. */
 export default function TravelServicesSection() {
+  const [lead, ...rest] = TRAVEL_SERVICE_CARDS;
+
   return (
-    <section id="travel-services" className="svc-v2-section">
-      <div className="hv2-wrap">
-        <header className="svc-v2-section-header">
-          <p className="hv2-eyebrow">Travel Services</p>
-          <h2 className="svc-v2-section-title hv2-serif">
-            Resources for Your Guests
-            <br />
-            &amp; Group
-          </h2>
-          <p className="svc-v2-section-lead">
-            From accommodations to activities, explore curated resources to
-            help your guests and wedding party make the most of their time in
-            Hawai&apos;i.
+    <section id="travel-services" className="ds ds-section tv">
+      <div className="ds-wrap">
+        <header className="ds-head ds-head--center">
+          <span className="ds-label">Travel Services</span>
+          <h2 className="ds-h2">Resources for Your Guests &amp; Group</h2>
+          <p className="ds-body ds-head-lead">
+            From accommodations to activities, explore curated resources to help your guests and
+            wedding party make the most of their time in Hawai&apos;i.
           </p>
         </header>
 
-        <div className="svc-v2-travel-grid">
-          {TRAVEL_SERVICE_CARDS.map((card) => (
-            <article key={card.id} className="svc-v2-travel-card">
-              <p className="hv2-eyebrow">{card.eyebrow}</p>
-              <h3 className="svc-v2-travel-card-title">{card.title}</h3>
-              <div className="svc-v2-travel-card-media">
-                <Image
-                  src={card.image}
-                  alt={card.imageAlt}
-                  fill
-                  sizes="(max-width: 900px) 100vw, 360px"
-                  quality={90}
-                />
-              </div>
-              <p className="svc-v2-travel-card-desc">{card.description}</p>
-              <a
-                href={card.ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="svc-v2-travel-card-cta hv2-btn-primary"
-              >
-                <span>{card.ctaLabel}</span>
-                <ExternalLinkIcon />
-              </a>
-            </article>
-          ))}
+        <div className="tv-grid">
+          <article className="tv-card">
+            <div className="tv-img tv-img--lead">
+              <Image
+                src={lead.image}
+                alt={lead.imageAlt}
+                fill
+                sizes="(max-width: 900px) 100vw, 680px"
+                quality={90}
+              />
+            </div>
+            <span className="ds-label">{lead.eyebrow}</span>
+            <h3 className="ds-h3">{lead.title}</h3>
+            <p className="ds-body">{lead.description}</p>
+            <TravelLink card={lead} />
+          </article>
+          <div className="tv-side">
+            {rest.map((card) => (
+              <article key={card.id} className="tv-card">
+                <div className="tv-img">
+                  <Image
+                    src={card.image}
+                    alt={card.imageAlt}
+                    fill
+                    sizes="(max-width: 900px) 100vw, 440px"
+                    quality={90}
+                  />
+                </div>
+                <span className="ds-label">{card.eyebrow}</span>
+                <h3 className="ds-h3">{card.title}</h3>
+                <p className="ds-body">{card.description}</p>
+                <TravelLink card={card} />
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

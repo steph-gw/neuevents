@@ -23,3 +23,6 @@ next-env.d.ts
 /public/images/badges/knot-badge-embedded.tif
 /public/images/testimonials/source/
 .env*
+
+# Generated photo sizes (scripts/build-image-variants.mjs)
+/public/_img/

@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
   },
   devIndicators: false,
   images: {
+    // Our own pre-made sizes (scripts/build-image-variants.mjs), not Vercel's paid optimizer.
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
     qualities: [75, 84, 85, 90, 92],
     remotePatterns: [
       {
